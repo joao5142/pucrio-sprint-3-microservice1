@@ -1,0 +1,9 @@
+name: pucrio-sprint-3
+services:
+  microservice1:
+    container_name: microservice1
+    build: .
+    volumes:
+      - .:/app
+    ports:
+      - 3001:3001
