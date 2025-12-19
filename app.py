@@ -7,24 +7,15 @@ from sqlalchemy.exc import IntegrityError
 from logger import logger
 from schemas import *
 from flask_cors import CORS
+from models import Assinatura
+
+from routes import init_bp, assinatura_bp
 
 info = Info(title="Microservice 1", version="1.0.0")
 app = OpenAPI(__name__, info=info)
 CORS(app)
 
-# definindo tags
+# importando rotas
 
-home_tag = Tag(name="Documentação", description="Seleção de documentação: Swagger, Redoc ou RapiDoc")
-
-@app.get('/', tags=[home_tag])
-def home():
-    """Redireciona para /openapi, tela que permite a escolha do estilo de documentação.
-    """
-    return redirect('/openapi')
-
-
-@app.get('/health', tags=[home_tag])
-def health():
-    """Retorna a saúde do microservice.
-    """
-    return {"status": "healthy"}
+app.register_api(init_bp)
+app.register_api(assinatura_bp)

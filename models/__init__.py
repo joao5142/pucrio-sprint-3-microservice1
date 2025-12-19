@@ -4,6 +4,7 @@ from sqlalchemy import create_engine
 import os
 
 from models.base import Base
+from models.assinatura import Assinatura
 
 
 db_path = "database/"
