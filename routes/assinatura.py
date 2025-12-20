@@ -6,6 +6,9 @@ from datetime import datetime, timedelta
 import uuid
 import requests
 
+from env.load import MICROSERVICE2_URL
+
+
 from models import Session, Assinatura
 from schemas import AssinaturaSchema, ViewAssinaturaSchema, AssinaturaPath, AssinaturaQuery, mostrar_assinaturas, mostrar_assinatura, mostrar_assinatura_com_usuario
 from logger import logger
@@ -64,7 +67,7 @@ def cadastrar_assinatura(body: AssinaturaSchema):
 
         data_vencimento = datetime.now() + timedelta(days=5)
 
-        cobranca_response = requests.post('http://host.docker.internal:3002/cobrancas', json={
+        cobranca_response = requests.post(MICROSERVICE2_URL + '/cobrancas', json={
             "assinatura_id": assinatura.id,
             "valor": assinatura.valor,
             "data_vencimento": data_vencimento.strftime("%Y-%m-%d") ,
