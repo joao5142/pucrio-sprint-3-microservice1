@@ -1,11 +1,12 @@
 from enum import Enum
 
 class AssinaturaCiclo(Enum):
-    MENSAL = 'mensal'
-    ANUAL = 'anual'
-    SEMESTRAL = 'semestral'
-    TRIMESTRAL = 'trimestral'
+    MENSAL = 'MENSAL'
+    ANUAL = 'ANUAL'
+    SEMESTRAL = 'SEMESTRAL'
+    TRIMESTRAL = 'TRIMESTRAL'
 
 class AssinaturaStatus(Enum):
-    ATIVA = 'ativa'
-    CANCELADA = 'cancelada'
+    ATIVA = 'ATIVA'
+    PENDENTE = 'PENDENTE'
+    CANCELADA = 'CANCELADA'
