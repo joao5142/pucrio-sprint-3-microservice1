@@ -1,8 +1,9 @@
 from flask_openapi3 import OpenAPI, Info, Tag, APIBlueprint
 from flask import request, jsonify
 from sqlalchemy.exc import IntegrityError
-from datetime import datetime
+from datetime import datetime, timedelta
 
+import uuid
 import requests
 
 from models import Session, Assinatura
@@ -56,7 +57,25 @@ def cadastrar_assinatura(body: AssinaturaSchema):
     logger.info(f"Adicionando assinatura de valor: '{assinatura.valor}'")
     try:
         session = Session()
+        assinatura.id = str(uuid.uuid4())
         session.add(assinatura)
+        
+        print(assinatura)
+
+        data_vencimento = datetime.now() + timedelta(days=5)
+
+        cobranca_response = requests.post('http://host.docker.internal:3002/cobrancas', json={
+            "assinatura_id": assinatura.id,
+            "valor": assinatura.valor,
+            "data_vencimento": data_vencimento.strftime("%Y-%m-%d") ,
+            "descricao": f"Cobrança para assinatura {assinatura.id}"
+        })
+
+        if cobranca_response.raise_for_status():
+            logger.error(f"Erro ao criar cobrança: {cobranca_response.status_code} - {cobranca_response.text}")
+            session.rollback()
+            return {"message": "Erro ao criar cobrança"}, 500
+
         session.commit()
         logger.info("Adicionado assinatura: %s"% assinatura)
         return mostrar_assinatura(assinatura), 200

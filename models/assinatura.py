@@ -50,9 +50,9 @@ class Assinatura(Base):
         return {
             "id": self.id,
             "valor": self.valor,
-            "ciclo": self.ciclo.value,
+            "ciclo": self.ciclo,
             "usuario_id": self.usuario_id,
-            "status": self.status.value if self.status else None,
+            "status": self.status if self.status else None,
             "criado_em": self.criado_em.isoformat(),
             "atualizado_em": self.atualizado_em.isoformat(),
             "deletado_em": self.deletado_em.isoformat() if self.deletado_em else None,
@@ -61,6 +61,6 @@ class Assinatura(Base):
     def __repr__(self):
         return (
             f"Assinatura(id={self.id}, valor={self.valor}, "
-            f"ciclo={self.ciclo.value}, usuario_id={self.usuario_id}, "
-            f"status={self.status.value if self.status else None})"
+            f"ciclo={self.ciclo}, usuario_id={self.usuario_id}, "
+            f"status={self.status if self.status else None})"
         )
