@@ -6,6 +6,7 @@ from models import  Assinatura
 from schemas import AssinaturaSchema, ViewAssinaturaSchema, AssinaturaStatusSchema, AssinaturaPath, AssinaturaQuery, mostrar_assinaturas, mostrar_assinatura, mostrar_assinatura_com_usuario
 from logger import logger
 from services.assinatura import AssinaturaService
+from exceptions.assinatura.assinatura_exceptions import AssinaturaJaExistenteParaUsuarioError, AssinaturaNaoEncontradaError, AssinaturaBuscarUsuarioError, AssinaturaCriarCobrancaError
 
 assinatura_bp = APIBlueprint('assinatura', __name__)
 
@@ -20,7 +21,13 @@ def get_assinaturas(query: AssinaturaQuery):
     """
     Retorna todas as assinaturas com base nos parâmetros de consulta.
     """
-    assinaturas = AssinaturaService.achar_todas(query)
+    try:
+        assinaturas = AssinaturaService.achar_todas(query)
+    except Exception as e:
+        logger.error(e)
+        error_msg = "Não foi possível buscar assinaturas"
+        logger.warning(f"Erro ao buscar assinaturas, {error_msg}")
+        return {"message": error_msg}, 400
 
     if not assinaturas:
         return {"assinaturas": []}, 200
@@ -49,13 +56,22 @@ def cadastrar_assinatura(body: AssinaturaSchema):
 
         return mostrar_assinatura(assinatura), 200
 
-    except IntegrityError as e:
-        # como a duplicidade do nome é a provável razão do IntegrityError
+    except (IntegrityError, AssinaturaJaExistenteParaUsuarioError) as e:
+        # como a duplicidade do usuario_id é a provável razão do IntegrityError
         logger.error(e)
-        error_msg = "Assinatura de mesmo preço, ciclo, usuário e status já salvo na base :/"
-        logger.warning(f"Erro ao adicionar assinatura '{assinatura.preco}', {error_msg}")
+        error_msg = "Assinatura de mesmo usuário  ou id  já salvo na base :/"
+        logger.warning(f"Erro ao adicionar assinatura {error_msg}")
         return {"message": error_msg}, 409
-
+    except AssinaturaCriarCobrancaError as e:
+        logger.error(e)
+        error_msg = "Erro ao criar cobrança"
+        logger.warning(f"Erro ao adicionar assinatura, {error_msg}")
+        return {"message": error_msg}, 400
+    except AssinaturaBuscarUsuarioError as e:
+        logger.error(e)
+        error_msg = "Erro ao buscar usuário"
+        logger.warning(f"Erro ao adicionar assinatura, {error_msg}")
+        return {"message": error_msg}, 400
     except Exception as e:
         # caso um erro fora do previsto
         logger.error(e)
@@ -73,6 +89,11 @@ def get_assinatura(path: AssinaturaPath):
 
     try:
         assinatura = AssinaturaService.achar_por_id(assinatura_id)
+    except AssinaturaNaoEncontradaError as e:
+        logger.error(e)
+        error_msg = "Assinatura não encontrada"
+        logger.warning(f"Erro ao buscar assinatura, {error_msg}")
+        return {"message": error_msg}, 404
     except Exception as e:
         logger.error(e)
         error_msg = "Não foi possível buscar assinatura"
@@ -95,6 +116,11 @@ def deletar_assinatura(path: AssinaturaPath):
 
     try:
         assinatura = AssinaturaService.achar_por_id(assinatura_id)
+    except AssinaturaNaoEncontradaError as e:
+        logger.error(e)
+        error_msg = "Assinatura não encontrada"
+        logger.warning(f"Erro ao buscar assinatura, {error_msg}")
+        return {"message": error_msg}, 404
     except Exception as e:
         logger.error(e)
         error_msg = "Não foi possível buscar assinatura"
@@ -126,22 +152,22 @@ def atualizar_status_assinatura(path: AssinaturaPath, body: AssinaturaStatusSche
     try:
         assinatura = AssinaturaService.achar_por_id(assinatura_id)
   
-        if assinatura:
-            assinatura.status = body.status
-            
-            atualizado = AssinaturaService.atualizar_status(assinatura_id, body.status)
+        assinatura.status = body.status
+        
+        atualizado = AssinaturaService.atualizar_status(assinatura_id, body.status)
 
-            if atualizado:
-                return {"message": f"Assinatura com ID {assinatura_id} atualizada com sucesso."}, 200
-            else:
-                error_msg = f"Erro ao atualizar status da assinatura com ID {assinatura_id}."
-                logger.warning(error_msg)
-                return {"message": error_msg}, 500
+        if atualizado:
+            return {"message": f"Assinatura com ID {assinatura_id} atualizada com sucesso."}, 200
         else:
-            error_msg = f"Assinatura com ID {assinatura_id} não encontrada."
+            error_msg = f"Erro ao atualizar status da assinatura com ID {assinatura_id}."
             logger.warning(error_msg)
-            return {"message": error_msg}, 404
-
+            return {"message": error_msg}, 500
+      
+    except AssinaturaNaoEncontradaError as e:
+        logger.error(e)
+        error_msg = "Assinatura não encontrada"
+        logger.warning(f"Erro ao buscar assinatura, {error_msg}")
+        return {"message": error_msg}, 404
     except Exception as e:
         logger.error(e)
         error_msg = "Erro ao atualizar status da assinatura. " + str(e)
