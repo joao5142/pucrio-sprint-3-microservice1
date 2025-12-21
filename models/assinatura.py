@@ -1,6 +1,7 @@
 import uuid
-from sqlalchemy import Column, DateTime, Float, Enum as SqlEnum, String
+from sqlalchemy import Column, DateTime, Float, Enum as SqlEnum, String, Index
 from sqlalchemy.dialects.postgresql import UUID 
+from sqlalchemy.sql import expression
 from datetime import datetime
 from models import Base
 from enums.assinatura_enums import AssinaturaCiclo, AssinaturaStatus
@@ -8,6 +9,16 @@ from enums.assinatura_enums import AssinaturaCiclo, AssinaturaStatus
 class Assinatura(Base):
 
     __tablename__ = 'assinaturas'
+
+    # Index para garantir que apenas uma assinatura ativa por usuário
+    __table_args__ = (
+        Index(
+            "assinatura_usuario_ativo_index",
+            "usuario_id",
+            unique=True,
+            sqlite_where=expression.column("deletado_em").is_(None),
+        ),
+    )
 
     id = Column(
         String(36),
