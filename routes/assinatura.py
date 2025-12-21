@@ -16,7 +16,7 @@ import uuid
 
 assinatura_tag = Tag(name="Assinatura", description="Rotas relacionadas à assinatura")
 
-@assinatura_bp.get('/assinaturas', tags=[assinatura_tag])
+@assinatura_bp.get('/assinaturas', tags=[assinatura_tag], strict_slashes=False)
 def get_assinaturas(query: AssinaturaQuery):
     """
     Retorna todas as assinaturas com base nos parâmetros de consulta.
@@ -35,7 +35,7 @@ def get_assinaturas(query: AssinaturaQuery):
         logger.info(f"%d assinaturas econtradas" % len(assinaturas))
         return mostrar_assinaturas(assinaturas), 200
     
-@assinatura_bp.post('/assinaturas', tags=[assinatura_tag])
+@assinatura_bp.post('/assinaturas', tags=[assinatura_tag], strict_slashes=False)
 def cadastrar_assinatura(body: AssinaturaSchema):
     """
     Cadastra uma nova assinatura.
