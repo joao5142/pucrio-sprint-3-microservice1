@@ -12,6 +12,10 @@ class AssinaturaSchema(BaseModel):
     status: str = "PENDENTE"
 
 
+class AssinaturaStatusSchema(BaseModel):
+    """ Define como uma assinatura será atualizada: status.
+    """
+    status: str 
 class AssinaturaQuery(BaseModel):
     """ Define como os parâmetros de consulta para a busca de assinaturas devem ser representados.
     """

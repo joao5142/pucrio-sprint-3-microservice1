@@ -40,7 +40,8 @@ class Assinatura(Base):
 
     deletado_em = Column(DateTime, nullable=True)
 
-    def __init__(self, valor, ciclo, usuario_id, status):
+    def __init__(self, id, valor, ciclo, usuario_id, status):
+        self.id = id
         self.valor = valor
         self.ciclo = ciclo
         self.usuario_id = usuario_id
