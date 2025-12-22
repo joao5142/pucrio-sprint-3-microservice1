@@ -15,6 +15,9 @@ Antes de começar, você vai precisar ter instalado em sua máquina as seguintes
 
 <ul>
     <li>docker compose up --build</li>
+    <li>
+        Abrir o localhost na porta 3001  ou na porta adiciona no .env
+    </li>
 </ul>
 
  
@@ -24,7 +27,7 @@ Antes de começar, você vai precisar ter instalado em sua máquina as seguintes
 
 <ul>
     <li>
-        Abrir o localhost na porta 5000 na rota / ou na rota /openapi
+        Abrir o localhost na porta 3001(ou na adicionada no .env) na rota / ou na rota /openapi
     </li>
 </ul>
 
